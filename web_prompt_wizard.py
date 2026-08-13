@@ -163,6 +163,20 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Custom CSS for word-wrapping inside code blocks
+st.markdown("""
+<style>
+    div[data-testid="stCodeBlock"] pre {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+    }
+    div[data-testid="stCodeBlock"] code {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # Application title & sidebar
 st.title("🎨 UX Prompt Wizard")
 st.caption("Step-by-step interactive workflow prompt generator for building consistent, Figma-validated Design System components.")
@@ -177,8 +191,57 @@ if "completed" not in st.session_state:
 
 # Sidebar parameters
 st.sidebar.header("🔧 Component Parameters")
-component_name = st.sidebar.text_input("Component Name", value="RadioGroup", help="e.g., RadioGroup, Select, Combobox")
+
+# Component roadmap selection
+roadmap_components = [
+    "RadioGroup",
+    "Select",
+    "Combobox",
+    "Foundations (Colors, Typography, Spacing, Elevation, Icons)",
+    "Tooltip",
+    "Popover",
+    "Modal",
+    "DataTable",
+    "Custom Component"
+]
+
+selected_component = st.sidebar.selectbox(
+    "Roadmap Component",
+    options=roadmap_components,
+    index=0,
+    help="Select a standard component from your Design System roadmap, or choose 'Custom Component' to type your own."
+)
+
+if selected_component == "Custom Component":
+    component_name = st.sidebar.text_input("Component Name", value="MyComponent", help="Type your component name")
+else:
+    component_name = selected_component
+
 figma_url = st.sidebar.text_input("Figma MCP URL", value="mcp://figma/node/123:456", help="The specific Figma MCP component/node address")
+
+st.sidebar.markdown("---")
+
+# Quick Reference Expanders in Sidebar
+st.sidebar.subheader("📖 Playbook Reference")
+
+with st.sidebar.expander("📚 Storybook Taxonomy", expanded=False):
+    st.markdown("""
+    * **Foundations**: Design tokens and visual language (Colors, Spacing, Typography).
+    * **Components**: Publicly consumable design system APIs.
+    * **Patterns**: Multi-component user experiences.
+    * **Primitives**: Internal reusable building blocks (must be co-located with implementations).
+    """)
+
+with st.sidebar.expander("💻 Environment Setup", expanded=False):
+    st.markdown("""
+    Ensure your local setup includes:
+    * [ ] Git installed
+    * [ ] Node.js 20+
+    * [ ] VS Code
+    * [ ] Figma Workspace & MCP Access
+    
+    *Remember to initialize your repository and Storybook before starting component work!*
+    """)
 
 st.sidebar.markdown("---")
 
@@ -210,24 +273,24 @@ st.sidebar.markdown("---")
 # Quick actions
 st.sidebar.subheader("💾 Export Work")
 if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True):
-    markdown_output = f"# Design System Playbook Prompts - {component_name}\n"
-    markdown_output += f"**Figma MCP URL:** `{figma_url}`\n\n"
-    markdown_output += "---\n\n"
+    markdown_output = f"# Design System Playbook Prompts - {component_name}\\n"
+    markdown_output += f"**Figma MCP URL:** `{figma_url}`\\n\\n"
+    markdown_output += "---\\n\\n"
     for step in WORKFLOW_STEPS:
         prompt_text = step["prompt_template"].format(component_name=component_name, figma_url=figma_url)
-        markdown_output += f"## Step {step['step_num']}: {step['name']}\n"
-        markdown_output += f"**Assigned Agent:** `{step['agent']}`\n\n"
-        markdown_output += "### Prompt\n"
-        markdown_output += f"```text\n{prompt_text}\n```\n\n"
-        markdown_output += "### Definition of Done Checklist\n"
+        markdown_output += f"## Step {step['step_num']}: {step['name']}\\n"
+        markdown_output += f"**Assigned Agent:** `{step['agent']}`\\n\\n"
+        markdown_output += "### Prompt\\n"
+        markdown_output += f"```text\\n{prompt_text}\\n```\\n\\n"
+        markdown_output += "### Definition of Done Checklist\\n"
         for item in step["dod"]:
             is_checked = "[x]" if item in st.session_state.completed[step["step_num"]] else "[ ]"
-            markdown_output += f"- {is_checked} {item}\n"
+            markdown_output += f"- {is_checked} {item}\\n"
         
         saved_note = st.session_state.notes[step["step_num"]]
         if saved_note:
-            markdown_output += f"\n### Saved Response / Notes\n{saved_note}\n"
-        markdown_output += "\n---\n\n"
+            markdown_output += f"\\n### Saved Response / Notes\\n{saved_note}\\n"
+        markdown_output += "\\n---\\n\\n"
     
     st.sidebar.download_button(
         label="📥 Download Markdown File",
