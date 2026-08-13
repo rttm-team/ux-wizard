@@ -1,7 +1,7 @@
 import streamlit as st
 import json
 
-# Define the Golden Workflow steps with metadata
+# Define the Golden Workflow steps with metadata (Kiro-neutral, highly generic)
 WORKFLOW_STEPS = [
     {
         "step_num": 1,
@@ -163,44 +163,8 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom styles to look extremely slick
-st.markdown("""
-<style>
-    .agent-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 4px;
-        font-weight: bold;
-        font-size: 0.85em;
-        margin-bottom: 10px;
-    }
-    .badge-architect {
-        background-color: #E3F2FD;
-        color: #0D47A1;
-        border: 1px solid #90CAF9;
-    }
-    .badge-validator {
-        background-color: #FFF3E0;
-        color: #E65100;
-        border: 1px solid #FFCC80;
-    }
-    .badge-reviewer {
-        background-color: #E8F5E9;
-        color: #1B5E20;
-        border: 1px solid #A5D6A7;
-    }
-    .header-box {
-        padding: 15px;
-        background-color: #f8f9fa;
-        border-left: 5px solid #6c757d;
-        margin-bottom: 20px;
-        border-radius: 4px;
-    }
-</style>
-""", unsafe_allow_html=True)
-
 # Application title & sidebar
-st.title("🎨 Kiro UX Prompt Wizard")
+st.title("🎨 UX Prompt Wizard")
 st.caption("Step-by-step interactive workflow prompt generator for building consistent, Figma-validated Design System components.")
 
 # Session state initialization
@@ -246,13 +210,13 @@ st.sidebar.markdown("---")
 # Quick actions
 st.sidebar.subheader("💾 Export Work")
 if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True):
-    markdown_output = f"# Kiro UX Playbook Prompts - {component_name}\n"
+    markdown_output = f"# Design System Playbook Prompts - {component_name}\n"
     markdown_output += f"**Figma MCP URL:** `{figma_url}`\n\n"
     markdown_output += "---\n\n"
     for step in WORKFLOW_STEPS:
         prompt_text = step["prompt_template"].format(component_name=component_name, figma_url=figma_url)
         markdown_output += f"## Step {step['step_num']}: {step['name']}\n"
-        markdown_output += f"**Kiro Agent:** `{step['agent']}`\n\n"
+        markdown_output += f"**Assigned Agent:** `{step['agent']}`\n\n"
         markdown_output += "### Prompt\n"
         markdown_output += f"```text\n{prompt_text}\n```\n\n"
         markdown_output += "### Definition of Done Checklist\n"
@@ -268,7 +232,7 @@ if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True)
     st.sidebar.download_button(
         label="📥 Download Markdown File",
         data=markdown_output,
-        file_name=f"{component_name.lower()}_golden_workflow.md",
+        file_name=f"{component_name.lower()}_workflow_prompts.md",
         mime="text/markdown",
         use_container_width=True
     )
@@ -276,20 +240,19 @@ if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True)
 # Current step details
 active_step = WORKFLOW_STEPS[st.session_state.step - 1]
 
-# Dynamic Badge Class based on Kiro Agent
-badge_class = "badge-architect"
-if active_step["agent"] == "figma-validator":
-    badge_class = "badge-validator"
-elif active_step["agent"] == "component-reviewer":
-    badge_class = "badge-reviewer"
+# Dynamic agent emojis
+agent_emojis = {
+    "design-system-architect": "📐",
+    "figma-validator": "🔍",
+    "component-reviewer": "🛡️"
+}
+emoji = agent_emojis.get(active_step["agent"], "🤖")
 
-st.markdown(f"""
-<div class="header-box">
-    <h3>Step {active_step['step_num']} of 9: {active_step['name']}</h3>
-    <span class="agent-badge {badge_class}">🤖 Assigned Agent: {active_step['agent']}</span>
-    <p style="margin: 5px 0 0 0; color: #555; font-size: 0.9em;"><em>{active_step['agent_desc']}</em></p>
-</div>
-""", unsafe_allow_html=True)
+# Beautiful, 100% theme-aware native container (supports light & dark mode perfectly)
+with st.container(border=True):
+    st.markdown(f"### Step {active_step['step_num']} of 9: **{active_step['name']}**")
+    st.markdown(f"{emoji} **Assigned Agent Role:** `{active_step['agent']}`")
+    st.caption(active_step['agent_desc'])
 
 # Generate Prompt text
 customized_prompt = active_step["prompt_template"].format(
@@ -297,10 +260,10 @@ customized_prompt = active_step["prompt_template"].format(
     figma_url=figma_url
 )
 
-# Render Prompt block with copy utility (Using st.code for high-reliability copy button!)
+# Render Prompt block with native theme-aware code renderer (automatic copy button!)
 st.subheader("📋 Step Prompt")
-st.write("Click the **Copy icon** in the top-right corner of the block below to copy the prompt:")
-st.code(customized_prompt, language="markdown")
+st.markdown("Copy and paste this prompt directly into your AI agent:")
+st.code(customized_prompt, language="text", line_numbers=False)
 
 # Progress and checklist split
 col_dod, col_notes = st.columns([1, 1])
