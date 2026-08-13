@@ -297,17 +297,10 @@ customized_prompt = active_step["prompt_template"].format(
     figma_url=figma_url
 )
 
-# Render Prompt block with copy utility
+# Render Prompt block with copy utility (Using st.code for high-reliability copy button!)
 st.subheader("📋 Step Prompt")
-st.text_area(
-    label="Copy and paste this prompt directly into your agent:",
-    value=customized_prompt,
-    height=120,
-    key=f"prompt_text_{st.session_state.step}",
-    disabled=True
-)
-
-st.markdown("💡 *Hover over the text area box above and click the copy icon on the top right to instantly copy this prompt!*")
+st.write("Click the **Copy icon** in the top-right corner of the block below to copy the prompt:")
+st.code(customized_prompt, language="markdown")
 
 # Progress and checklist split
 col_dod, col_notes = st.columns([1, 1])
