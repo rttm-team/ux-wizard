@@ -1,205 +1,194 @@
 import streamlit as st
 import json
 
-# Define the highly optimized, agent-ready Golden Workflow steps with metadata
-# Optimized to instruct tool-using agents (e.g., Claude Code) with local workspace and MCP access
+# Define the Golden Workflow steps with optimized, agent-free prompt templates
 WORKFLOW_STEPS = [
     {
         "step_num": 1,
         "name": "Component Analysis",
-        "agent": "design-system-architect",
-        "agent_desc": "Handles analysis, architecture, and reuse audits",
+        "description": "Examine the Figma design hierarchy, layer structure, variants, and design tokens.",
         "prompt_template": (
-            "Using your Figma MCP connection, query and deeply inspect the Figma node for the "
-            "'{component_name}' component at reference URL: {figma_url}.\n\n"
-            "Perform a rigorous structural scan. Query the component's nested children, visual tokens, "
-            "layout properties, and available design variants/states.\n\n"
-            "Generate a structured Markdown analysis report in your terminal containing the following exact sections:\n"
-            "1. # Component Hierarchy & Layer Structure\n"
-            "2. # Layout & Sizing Tokens (padding, gap, radius, sizing constraints)\n"
-            "3. # Variants & States (states mapped to CSS selectors/attributes)\n"
-            "4. # Accessibility Intent (implicit roles, focus rules, labels)\n"
-            "5. # Storybook & Design System Recommendations (naming conventions, potential layout limitations)\n\n"
-            "Do not generate any implementation code yet."
+            "You are a design system assistant. Analyze the {component_name} Figma component at {figma_url}.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Query the Figma MCP server (or inspect the provided design references) to extract the node hierarchy, variants, layer structure, and visual properties.\n"
+            "2. Identify all active states (default, hover, focus, active, disabled) and layout behaviors (such as responsive constraints, padding, and spacing).\n"
+            "3. Identify design tokens used (colors, spacing scale, typography, elevation, corner radius).\n"
+            "4. Recommend accessibility specifications (ARIA roles, keyboard interaction expectations).\n"
+            "5. Document Storybook naming conventions and props implications.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Output your findings in a structured Markdown report with clear headers: `# Visual Tokens`, `# Variants & States`, `# Structural Hierarchy`, and `# Accessibility Requirements`. Do not generate any code yet."
         ),
         "dod": [
-            "Figma component structural analysis complete via MCP inspection",
-            "Sizing, naming, tokens, and variants fully documented in Markdown",
-            "Storybook and layout-level implications assessed"
+            "Figma component structural analysis complete",
+            "Sizing, naming, tokens, and variants documented",
+            "Storybook and layer structure implications assessed"
         ]
     },
     {
         "step_num": 2,
         "name": "Architecture Proposal",
-        "agent": "design-system-architect",
-        "agent_desc": "Handles analysis, architecture, and reuse audits",
+        "description": "Formulate a modular React component structure, defining public APIs and internal primitives.",
         "prompt_template": (
-            "Based on the completed Component Analysis for '{component_name}', formulate a "
-            "comprehensive React + TypeScript component architecture proposal.\n\n"
-            "Your architecture proposal must define:\n"
-            "1. Public Component APIs (Props interfaces, public-facing subcomponents, and compound components)\n"
-            "2. Internal Primitives (internal helper components and layout blocks)\n"
-            "3. State & Event Model (uncontrolled/controlled props, callback signatures, and internal React states)\n"
-            "4. Keyboard Navigation & ARIA Compliance strategies (roles, attributes, screen reader behavior)\n"
-            "5. Workspace File Placement Map: Output an ASCII directory tree representing exactly where all files "
-            "(.tsx, .module.css, .stories.tsx, .test.ts) will reside relative to the project root directory.\n\n"
-            "Do not write final implementation code yet."
+            "You are a design system assistant. Based on the Component Analysis for {component_name}, propose a robust React architecture.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Define the public API interface, detailing the exact TypeScript prop types (including standard HTML element extensions).\n"
+            "2. Identify internal primitives or building blocks needed to support this component.\n"
+            "3. Propose state management logic (controlled vs. uncontrolled behaviors) and accessibility (ARIA/a11y) strategies.\n"
+            "4. Define the file directory structure in an ASCII tree showing where files (.tsx, .module.css, .stories.tsx, .test.ts) will live in the workspace.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Generate a structured React architecture document. Do not generate the component code yet."
         ),
         "dod": [
-            "React public API and internal helper primitives specified",
-            "Keyboard navigation and ARIA strategies outlined",
-            "Prop interfaces, state patterns, and complete ASCII file structure proposed"
+            "React public API and internal primitives specified",
+            "Accessibility (ARIA/a11y) strategies defined",
+            "Prop structure and state model proposed"
         ]
     },
     {
         "step_num": 3,
         "name": "Reuse Audit",
-        "agent": "design-system-architect",
-        "agent_desc": "Handles analysis, architecture, and reuse audits",
+        "description": "Perform a checklist audit against existing foundations and primitives to prevent code duplication.",
         "prompt_template": (
-            "Perform a workspace-wide reuse audit to verify which existing UI primitives can be reused "
-            "for '{component_name}' rather than creating brand new ones from scratch.\n\n"
-            "First, search the local workspace for implementations of the following standard primitives:\n"
-            "  - SpriteIcon\n"
-            "  - FieldLabel\n"
-            "  - FieldLabelRow\n"
-            "  - SupportingText\n"
-            "  - InputField\n"
-            "  - ButtonBase\n"
-            "  - ButtonIcon\n\n"
-            "Locate and read their TypeScript definition files (.ts/.tsx) to inspect their actual prop signatures. "
-            "Provide an explicit evaluation of which primitives you will leverage and how they map to the prop definitions "
-            "needed for '{component_name}'. If a new primitive is absolutely necessary, write a formal justification "
-            "explaining why existing workspace primitives cannot fulfill the requirements. Do not write implementation code."
+            "You are a design system assistant. Perform a rigorous reuse audit for the proposed {component_name} component.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Scan the local workspace files or search for existing primitives, specifically evaluating: SpriteIcon, FieldLabel, FieldLabelRow, SupportingText, InputField, ButtonBase, and ButtonIcon.\n"
+            "2. Inspect the TypeScript interfaces of these existing primitives to verify their prop signatures.\n"
+            "3. Formulate an integration plan showing how {component_name} will reuse these components without recreating similar logic.\n"
+            "4. If a custom internal primitive must be built, write a strong technical justification explaining why none of the existing primitives can meet the design requirements.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Document the Reuse Audit in Markdown. Do not generate code yet."
         ),
         "dod": [
-            "Reused primitives' prop types inspected locally in workspace files",
-            "Mapping of SpriteIcon, FieldLabelRow, etc. to current component verified",
-            "Technical justification provided for any custom primitive additions"
+            "Reuse evaluation of SpriteIcon, FieldLabel, FieldLabelRow, SupportingText, InputField, ButtonBase, and ButtonIcon completed",
+            "Justification written for any new custom primitives",
+            "Reuse audit documentation finalized"
         ]
     },
     {
         "step_num": 4,
         "name": "Code Generation",
-        "agent": "design-system-architect",
-        "agent_desc": "Handles analysis, architecture, and reuse audits",
+        "description": "Write the clean, modular implementation strictly utilizing design tokens and reused primitives.",
         "prompt_template": (
-            "Now, implement the '{component_name}' component by generating the complete codebase. "
-            "Write the files directly to your workspace using your file-writing tools based on the ASCII file structure approved in Step 2.\n\n"
-            "Adhere strictly to these design-system engineering standards:\n"
-            "- Core Stack: React, TypeScript, CSS Modules (.module.css), Storybook CSF3, and testing-library.\n"
-            "- Primitive Reuse: Reuse local workspace primitives (e.g., SpriteIcon, FieldLabelRow) as audited in Step 3.\n"
-            "- Token-First styling: Use exclusively system design tokens. Do not hardcode any CSS pixel heights, widths, margins, colors, or transitions.\n"
-            "- Storybook: Generate a `.stories.tsx` file containing at least a 'Playground' story (with full controls) and a 'Gallery' story showcasing every variant and state side-by-side.\n"
-            "- Consistency: Prioritize system alignment over code innovation."
+            "You are a design system assistant. Using the approved architecture and reuse audit for {component_name}, generate the implementation code.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Write clean, production-ready React (TypeScript) and CSS Modules (.module.css) files.\n"
+            "2. Directly reuse the specified local workspace primitives (e.g., SpriteIcon, FieldLabelRow, etc.). Import design tokens from your local design token paths (do not hardcode hex values).\n"
+            "3. Create a Storybook CSF3 story file including both a 'Playground' story (with full controls) and a 'Gallery' story (showing all visual variants and states side-by-side).\n"
+            "4. Actively write these files to the correct workspace directory paths outlined in the architecture step.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Output the file paths and the complete code blocks written to disk. Ensure the component compiles with zero errors."
         ),
         "dod": [
-            "React components, types, and CSS Modules written directly to the filesystem",
-            "Storybook CSF3 stories created with functional 'Playground' and 'Gallery' modes",
-            "No hardcoded CSS visual styling; strictly uses design system tokens"
+            "React + TypeScript + CSS Modules code generated",
+            "Storybook CSF3 file with Playground and Gallery stories ready",
+            "Component strictly utilizes design tokens and reused primitives"
         ]
     },
     {
         "step_num": 5,
-        "name": "Figma Validation",
-        "agent": "figma-validator",
-        "agent_desc": "Validates the implementation against the Figma MCP reference",
+        "name": "Validation",
+        "description": "Validate the generated code directly against the Figma design hierarchy and properties.",
         "prompt_template": (
-            "Validate your implemented '{component_name}' code against the Figma MCP node ({figma_url}).\n\n"
-            "Run a comparative inspection of the written styles, layers, DOM output, state variants, "
-            "and tokens against the Figma reference. Compile your findings and group them by severity:\n"
-            "- P1: Correctness (broken states, missing layers, incorrect HTML structure, non-functional transitions)\n"
-            "- P2: Maintainability (poor naming conventions, missed token mappings, suboptimal primitive reuse)\n"
-            "- P3: Documentation (missing Storybook variations, poor prop comments)\n\n"
-            "Provide an objective weighted Match Percentage based on: Visual/Layout Match (40%), State/Variant Coverage (30%), "
-            "and Token & Primitive Compliance (30%). Do not modify or regenerate any code during this validation step."
+            "You are a design system assistant. Validate the completed {component_name} implementation against its Figma design at {figma_url}.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Inspect the written code files and Storybook stories, then cross-reference them with the Figma node layout, sizing, padding, typography, variants, and colors.\n"
+            "2. Audit design token usage, accessibility compliance, and primitive reuse.\n"
+            "3. Categorize all issues found using a severity scale:\n"
+            "   - **P1 (Correctness)**: Functional mismatches, visual errors, missing states, broken tokens.\n"
+            "   - **P2 (Maintainability)**: Optimization, sub-optimal primitives, CSS cleanup.\n"
+            "   - **P3 (Documentation)**: Missing comments, incomplete story descriptions.\n"
+            "4. Calculate an objective visual alignment percentage using this weighted scale: Visual Match = 40%, Variant/State Coverage = 30%, Accessibility Compliance = 30%.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Return an Executive Summary, categorized Findings, and the final Match Percentage."
         ),
         "dod": [
-            "Complete comparison between local implementation and Figma node executed",
-            "Discrepancies cataloged and classified strictly by severity (P1, P2, P3)",
-            "Match score computed via weighted compliance formula"
+            "Figma validation scan executed",
+            "Validation issues classified as P1 (correctness), P2 (maintainability), or P3 (documentation)",
+            "Executive summary and match percentage reported"
         ]
     },
     {
         "step_num": 6,
-        "name": "Apply P1 Fixes",
-        "agent": "figma-validator",
-        "agent_desc": "Validates the implementation against the Figma MCP reference",
+        "name": "Apply Correctness Fixes",
+        "description": "Resolve high-priority (P1) correctness and visual issues to align fully with Figma.",
         "prompt_template": (
-            "Modify the implemented files to resolve all P1 correctness findings identified in the Figma Validation "
-            "report for '{component_name}'.\n\n"
-            "While applying fixes:\n"
-            "- Prioritize stability: Preserve public-facing component APIs to prevent downstream breaks.\n"
-            "- Align closely: Ensure layout hierarchies and visual tokens precisely match the Figma MCP specification.\n"
-            "- Maintain clean reuse: Do not bypass local primitives to make quick visual overrides.\n"
-            "- Safety gate: Once files are modified, execute the workspace compilation, build, and linter commands. "
-            "Confirm that the build succeeds with 0 errors before reporting completion."
+            "You are a design system assistant. Apply correctness fixes to the {component_name} component.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Review the P1 (correctness) findings from the Validation report.\n"
+            "2. Modify the React code, types, or styles to resolve all P1 issues. Preserve existing public APIs where possible and avoid introducing breaking modifications.\n"
+            "3. Ensure layout, padding, tokens, or accessibility properties align perfectly with Figma.\n"
+            "4. Run local build, linting, and compile commands in the terminal to verify the component builds with 0 errors.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Provide a concise summary of changes, files modified, and verify that the build succeeds."
         ),
         "dod": [
-            "All correctness-impacting P1 findings modified and corrected in code",
-            "API stability and design tokens preserved",
-            "Local test, linter, and compilation checks run successfully with zero errors"
+            "All correctness-impacting P1 findings resolved",
+            "API stability and primitive reuse maintained",
+            "Summary of changes and any remaining gaps documented"
         ]
     },
     {
         "step_num": 7,
         "name": "Component Review",
-        "agent": "component-reviewer",
-        "agent_desc": "Evaluates accessibility, APIs, Storybook, and overall code quality",
+        "description": "Perform an audit of accessibility, Storybook stories, API models, and general code quality.",
         "prompt_template": (
-            "Conduct a comprehensive, objective code review of the finished '{component_name}' component codebase.\n\n"
-            "Evaluate across these dimensions:\n"
-            "1. Accessibility (aria-* attributes, tab order, focus indicators, keyboard handlers, assistive tech compatibility)\n"
-            "2. Design-System Alignment (proper imports of tokens, correct usage of CSS classes, strict primitive usage)\n"
-            "3. API Ergonomics (prop names, simplicity, predictability, handling of ref forwarding)\n"
-            "4. Code Quality (typescript typing rigor, CSS Module modularity, file separation)\n"
-            "5. Storybook Depth (interactive Playground controls, thoroughness of states represented in Gallery)\n\n"
-            "Categorize your findings as P1, P2, or P3. Assign an Alignment Score and assess the release readiness."
+            "You are a design system assistant. Run a comprehensive quality and accessibility review on the {component_name} component.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Audit the React code for typescript standards, API design, prop ergonomics, state management, and strict design token utilization.\n"
+            "2. Check accessibility specs: ensure aria-attributes, semantic HTML, and focus management are robust.\n"
+            "3. Audit the Storybook CSF3 stories: verify the 'Playground' controls are functional and 'Gallery' variant stories are complete.\n"
+            "4. Categorize all structural, UX, or clean-code findings into P1, P2, and P3 classifications.\n"
+            "5. Generate an objective quality alignment score and a clear, final 'Release Readiness' statement.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Provide an Executive Summary, Strengths, Findings, Quality Score, and Release Readiness status."
         ),
         "dod": [
-            "A11y patterns and screen reader compatibility verified",
-            "API ergonomics, type safety, and Storybook coverage reviewed",
-            "Formal score and comprehensive code review report generated"
+            "Accessibility (a11y) check completed",
+            "API design, Storybook quality, and code consistency audited",
+            "Score and release readiness report generated"
         ]
     },
     {
         "step_num": 8,
         "name": "Apply Reviewer Findings",
-        "agent": "component-reviewer",
-        "agent_desc": "Evaluates accessibility, APIs, Storybook, and overall code quality",
+        "description": "Apply all quality, optimization, and accessibility refinements.",
         "prompt_template": (
-            "Apply all approved reviewer findings from the Component Reviewer report for '{component_name}'.\n\n"
-            "Address all outstanding P1 issues and any approved P2 code quality or UX recommendations. "
-            "Ensure that typescript typing, documentation, keyboard navigation, and file styles are updated accordingly.\n\n"
-            "Safety check: Once modifications are complete, execute local workspace build, lint, and testing suites. "
-            "Verify that everything compiles cleanly and 100% of unit tests pass with zero warnings or errors."
+            "You are a design system assistant. Apply all approved refinements from the Component Review for {component_name}.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Fix all identified P1 issues and approved P2 accessibility, clean-code, or Storybook refinements.\n"
+            "2. Preserve API stability, keep Storybook stories clean, and reuse primitives.\n"
+            "3. Run the local compilation and linting scripts in your terminal to ensure everything builds with 0 errors.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Provide a detailed summary of resolved issues, files modified, and verify successful compile status."
         ),
         "dod": [
-            "All reviewer-identified P1 and approved P2 quality concerns resolved",
-            "Full unit testing suite, type checks, and lint configurations passing",
-            "Release readiness score validated"
+            "All component-reviewer P1 and approved P2 issues fixed",
+            "Storybook compatibility and accessibility certified",
+            "Modified files and final API impact documented"
         ]
     },
     {
         "step_num": 9,
         "name": "Component Release",
-        "agent": "design-system-architect",
-        "agent_desc": "Finalizes the component for deployment",
+        "description": "Package the finished component deliverables, verify Storybook, and assemble release notes.",
         "prompt_template": (
-            "The '{component_name}' component is fully implemented, verified, and reviewed. "
-            "Summarize the completed deliverables to prepare for final release packaging.\n\n"
-            "Compile the final documentation including:\n"
-            "- Figma Match Percentage and final design audit summaries\n"
-            "- Storybook layout paths and accessibility standards verified\n"
-            "- Primitives reused and tokens utilized\n"
-            "- Public API signatures and usage instructions\n\n"
-            "Generate the release notes and update the workspace index configuration files so the component is ready for consumers."
+            "You are a design system assistant. The {component_name} component has successfully completed all development and validation steps and is ready for release.\n\n"
+            "INSTRUCTIONS:\n"
+            "1. Perform a final verification on disk: ensure zero open P1 issues exist, typescript builds perfectly, and CSS styles resolve correctly.\n"
+            "2. Synthesize a release summary detailing:\n"
+            "   - Figma validation highlights and visual alignment score.\n"
+            "   - Accessibility compliance standards verified.\n"
+            "   - Storybook stories compiled (including Playground and Gallery).\n"
+            "   - Token mapping and primitive reuse utilized.\n"
+            "3. Package these notes into a clean release markdown file.\n\n"
+            "OUTPUT FORMAT:\n"
+            "Generate the finalized release notes."
         ),
         "dod": [
-            "Zero open P1 findings remaining in code or structure",
-            "Storybook Playground and Gallery stories validated in production build",
-            "Figma validation and accessibility compliance certified",
-            "Complete release notes written and component registered in export index files"
+            "Zero open P1 findings",
+            "Figma validation and Accessibility review passed",
+            "Playground and Gallery stories verified in Storybook",
+            "Release notes prepared"
         ]
     }
 ]
@@ -212,12 +201,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Apply global CSS to enable text-wrapping in streamlit's code rendering blocks
-# This forces long strings to wrap naturally instead of creating a horizontal scrollbar.
+# Custom style adjustments for seamless light/dark mode support
 st.markdown("""
 <style>
-    div[data-testid="stMarkdownContainer"] pre, 
-    div[data-testid="stCodeBlock"] pre, 
+    /* Force text-wrapping inside st.code blocks */
     code {
         white-space: pre-wrap !important;
         word-break: break-all !important;
@@ -225,9 +212,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Application title & description
+# Application title
 st.title("🎨 Design System Prompt Wizard")
-st.caption("Step-by-step interactive workflow prompt generator for building consistent, Figma-validated Design System components.")
+st.caption("A clean, step-by-step prompt generator mapping your Figma component context to a sequential engineering workflow.")
 
 # Session state initialization
 if "step" not in st.session_state:
@@ -237,18 +224,10 @@ if "notes" not in st.session_state:
 if "completed" not in st.session_state:
     st.session_state.completed = {i: [] for i in range(1, 10)}
 
-# Sidebar parameters (Stripped down to clean, unbranded text inputs as requested)
+# Sidebar parameters (Clean, minimalist interface)
 st.sidebar.header("🔧 Component Parameters")
-component_name = st.sidebar.text_input(
-    "Component Name", 
-    value="RadioGroup", 
-    help="e.g., RadioGroup, Select, Combobox"
-)
-figma_url = st.sidebar.text_input(
-    "Figma MCP URL", 
-    value="mcp://figma/node/123:456", 
-    help="The specific Figma MCP component/node address"
-)
+component_name = st.sidebar.text_input("Component Name", value="RadioGroup", help="e.g., RadioGroup, Select, Combobox")
+figma_url = st.sidebar.text_input("Figma MCP URL", value="mcp://figma/node/123:456", help="The specific Figma MCP component/node address")
 
 st.sidebar.markdown("---")
 
@@ -277,7 +256,7 @@ with col_next:
 
 st.sidebar.markdown("---")
 
-# Quick actions (Stripped of "Kiro" branding)
+# Quick actions (Clean export file with NO mentions of Kiro or Agents)
 st.sidebar.subheader("💾 Export Work")
 if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True):
     markdown_output = f"# Design System Playbook Prompts - {component_name}\n"
@@ -286,7 +265,7 @@ if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True)
     for step in WORKFLOW_STEPS:
         prompt_text = step["prompt_template"].format(component_name=component_name, figma_url=figma_url)
         markdown_output += f"## Step {step['step_num']}: {step['name']}\n"
-        markdown_output += f"**Assigned Agent:** `{step['agent']}`\n\n"
+        markdown_output += f"*{step['description']}*\n\n"
         markdown_output += "### Prompt\n"
         markdown_output += f"```text\n{prompt_text}\n```\n\n"
         markdown_output += "### Definition of Done Checklist\n"
@@ -310,19 +289,10 @@ if st.sidebar.button("Export All Prompts as Markdown", use_container_width=True)
 # Current step details
 active_step = WORKFLOW_STEPS[st.session_state.step - 1]
 
-# Dynamic agent emojis
-agent_emojis = {
-    "design-system-architect": "📐",
-    "figma-validator": "🔍",
-    "component-reviewer": "🛡️"
-}
-emoji = agent_emojis.get(active_step["agent"], "🤖")
-
-# Beautiful, 100% theme-aware native container (supports light & dark mode perfectly, no hardcoded colors)
+# Render current step header using a native, theme-aware container
 with st.container(border=True):
     st.markdown(f"### Step {active_step['step_num']} of 9: **{active_step['name']}**")
-    st.markdown(f"{emoji} **Assigned Agent Role:** `{active_step['agent']}`")
-    st.caption(active_step['agent_desc'])
+    st.write(active_step['description'])
 
 # Generate Prompt text
 customized_prompt = active_step["prompt_template"].format(
@@ -330,9 +300,9 @@ customized_prompt = active_step["prompt_template"].format(
     figma_url=figma_url
 )
 
-# Render Prompt block with native theme-aware code renderer (automatic copy button!)
+# Render Prompt block with native theme-aware code renderer (automatic copy button and wrapping)
 st.subheader("📋 Step Prompt")
-st.markdown("Copy and paste this prompt directly into your AI agent:")
+st.markdown("Copy and paste this prompt directly into your AI agent or developer workspace:")
 st.code(customized_prompt, language="text", line_numbers=False)
 
 # Progress and checklist split
@@ -354,11 +324,11 @@ with col_dod:
 
 with col_notes:
     st.subheader("📝 Response Tracker / Notes")
-    st.write("Keep track of your Agent's output or write notes for this step:")
+    st.write("Keep track of your generated outputs or paste notes for this step:")
     user_notes = st.text_area(
         label="Notes",
         value=st.session_state.notes[st.session_state.step],
-        placeholder="Paste critical decisions, component properties, or key review findings here...",
+        placeholder="Paste design decisions, component properties, or key review findings here...",
         height=160,
         key=f"notes_area_{st.session_state.step}",
         label_visibility="collapsed"
